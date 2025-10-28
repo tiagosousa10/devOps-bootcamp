@@ -1,0 +1,28 @@
+stages:
+  - build
+  - deploy
+
+variables:
+  GLOBAL_VAR: "3.0"
+
+criar_imagens_test:
+  stage: build
+  tags:
+    - aws
+  script:
+  - docker build -t tiagosousa10/app-bootcamp-devops:$GLOBAL_VAR app/.
+  - docker push tiagosousa10/app-bootcamp-devops:$GLOBAL_VAR
+
+executar_imagem_test:
+  stage: deploy
+  needs:
+    - criar_imagens_test
+  tags:
+    - aws
+
+  before_script:
+  - docker rm $(docker ps -a -q) --force 
+  script:
+  - docker run -dti --name web-server -p 80:80 tiagosousa10/app-bootcamp-devops:$GLOBAL_VAR
+  after_script:
+  - docker system prune --force
